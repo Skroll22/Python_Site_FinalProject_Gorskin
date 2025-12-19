@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Панель модератора{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Панель модератора</h1>
+        <div class="btn-group">
+            <a href="{% url 'moderation_queue' %}" class="btn btn-outline-primary">Очередь модерации</a>
+            <a href="{% url 'moderation_stats' %}" class="btn btn-outline-secondary">Статистика</a>
+        </div>
+    </div>
+    
+    <!-- Статистика -->
+    <div class="row mb-5">
+        <div class="col-md-4">
+            <div class="card text-center bg-warning text-white">
+                <div class="card-body">
+                    <h2>{{ pending_count }}</h2>
+                    <p class="mb-0">Ожидают модерации</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center bg-success text-white">
+                <div class="card-body">
+                    <h2>{{ approved_count }}</h2>
+                    <p class="mb-0">Одобрено</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center bg-danger text-white">
+                <div class="card-body">
+                    <h2>{{ rejected_count }}</h2>
+                    <p class="mb-0">Отклонено</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Очередь модерации -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">Объявления ожидающие модерации</h5>
+        </div>
+        <div class="card-body">
+            {% if pending_items %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Название</th>
+                                <th>Владелец</th>
+                                <th>Категория</th>
+                                <th>Цена</th>
+                                <th>Дата создания</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in pending_items %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ item.title }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ item.description|truncatewords:10 }}</small>
+                                    </td>
+                                    <td>{{ item.owner.username }}</td>
+                                    <td>{{ item.category.name }}</td>
+                                    <td>{{ item.price_per_day }} ₽/день</td>
+                                    <td>{{ item.created_at|date:"d.m.Y H:i" }}</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'clothing_detail' item.pk %}" class="btn btn-outline-primary" target="_blank">
+                                                Просмотреть
+                                            </a>
+                                            <a href="{% url 'approve_item' item.pk %}" class="btn btn-success">
+                                                Одобрить
+                                            </a>
+                                            <a href="{% url 'reject_item' item.pk %}" class="btn btn-danger">
+                                                Отклонить
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-4">
+                    <p class="text-muted">Нет объявлений ожидающих модерации</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

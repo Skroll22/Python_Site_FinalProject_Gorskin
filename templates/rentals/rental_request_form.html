@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block title %}Бронирование {{ item.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-calendar-check me-2" viewBox="0 0 16 16">
+                            <path d="M10.854 7.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 9.793l2.646-2.647a.5.5 0 0 1 .708 0z"/>
+                            <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1z"/>
+                        </svg>
+                        Бронирование: {{ item.title }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Информация о товаре -->
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    {% if item.images.first %}
+                                        <img src="{{ item.images.first.image.url }}" class="img-fluid rounded" alt="{{ item.title }}">
+                                    {% else %}
+                                        <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 100px;">
+                                            <span class="text-muted">Нет изображения</span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-9">
+                                    <h5>{{ item.title }}</h5>
+                                    <p class="text-muted mb-2">{{ item.description|truncatewords:20 }}</p>
+                                    <div class="row small text-muted">
+                                        <div class="col-6">
+                                            <strong>Цена:</strong> {{ item.price_per_day }} ₽/день
+                                        </div>
+                                        <div class="col-6">
+                                            <strong>Владелец:</strong> {{ item.owner.username }}
+                                        </div>
+                                        <div class="col-6">
+                                            <strong>Локация:</strong> {{ item.location }}
+                                        </div>
+                                        <div class="col-6">
+                                            <strong>Мин. срок:</strong> {{ item.min_rental_days }} дн.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Форма бронирования -->
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">{{ form.start_date.label }}</label>
+                                    {{ form.start_date }}
+                                    {% if form.start_date.errors %}
+                                        <div class="text-danger small">{{ form.start_date.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">{{ form.end_date.label }}</label>
+                                    {{ form.end_date }}
+                                    {% if form.end_date.errors %}
+                                        <div class="text-danger small">{{ form.end_date.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">{{ form.message.label }}</label>
+                            {{ form.message }}
+                            <div class="form-text">
+                                Расскажите владельцу, для какого мероприятия вам нужна одежда и любые другие детали.
+                            </div>
+                            {% if form.message.errors %}
+                                <div class="text-danger small">{{ form.message.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Расчет стоимости -->
+                        <div class="card bg-light mb-4">
+                            <div class="card-body">
+                                <h6 class="card-title">Расчет стоимости</h6>
+                                <div id="price-calculation">
+                                    <p class="text-muted">Выберите даты для расчета стоимости</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'clothing_detail' item.pk %}" class="btn btn-secondary me-md-2">Отмена</a>
+                            <button type="submit" class="btn btn-primary">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-send me-1" viewBox="0 0 16 16">
+                                    <path d="M15.854.146a.5.5 0 0 1 .11.54l-5.819 14.547a.75.75 0 0 1-1.329.124l-3.178-4.995L.643 7.184a.75.75 0 0 1 .124-1.33L15.314.037a.5.5 0 0 1 .54.11ZM6.636 10.07l2.761 4.338L14.13 2.576 6.636 10.07Zm6.787-8.201L1.591 6.602l4.339 2.76 7.494-7.493Z"/>
+                                </svg>
+                                Отправить запрос на аренду
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Расчет стоимости при изменении дат
+function calculatePrice() {
+    const startDate = new Date(document.getElementById('id_start_date').value);
+    const endDate = new Date(document.getElementById('id_end_date').value);
+    const pricePerDay = {{ item.price_per_day }};
+    
+    if (startDate && endDate && startDate < endDate) {
+        const days = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24));
+        const totalPrice = days * pricePerDay;
+        
+        document.getElementById('price-calculation').innerHTML = `
+            <div class="row">
+                <div class="col-6">
+                    <strong>Количество дней:</strong> ${days}
+                </div>
+                <div class="col-6">
+                    <strong>Общая стоимость:</strong> ${totalPrice} ₽
+                </div>
+            </div>
+            <small class="text-muted">Цена за день: ${pricePerDay} ₽</small>
+        `;
+    }
+}
+
+// Устанавливаем минимальные даты
+document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date();
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    
+    const startDateField = document.getElementById('id_start_date');
+    const endDateField = document.getElementById('id_end_date');
+    
+    if (startDateField) {
+        startDateField.min = tomorrow.toISOString().split('T')[0];
+        startDateField.addEventListener('change', function() {
+            endDateField.min = this.value;
+            calculatePrice();
+        });
+    }
+    
+    if (endDateField) {
+        endDateField.addEventListener('change', calculatePrice);
+    }
+});
+</script>
+{% endblock %}

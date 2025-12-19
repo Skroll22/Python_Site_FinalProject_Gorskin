@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Личный кабинет{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Личный кабинет</h1>
+    
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card text-center mb-4">
+                <div class="card-body">
+                    <h2 class="text-primary">{{ my_items_count }}</h2>
+                    <p class="text-muted">Мои объявления</p>
+                    <a href="{% url 'my_items' %}" class="btn btn-outline-primary btn-sm">Просмотреть</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card text-center mb-4">
+                <div class="card-body">
+                    <h2 class="text-success">{{ active_rentals_count }}</h2>
+                    <p class="text-muted">Активные аренды</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card text-center mb-4">
+                <div class="card-body">
+                    <h2 class="text-warning">{{ pending_requests_count }}</h2>
+                    <p class="text-muted">Ожидающие запросы</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card text-center mb-4">
+                <div class="card-body">
+                    <h2 class="text-info">0</h2>
+                    <p class="text-muted">Отзывы</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">Быстрые действия</h5>
+            <div class="d-grid gap-2 d-md-block">
+                <a href="{% url 'create_clothing_item' %}" class="btn btn-primary me-2">Разместить новое объявление</a>
+                <a href="{% url 'clothing_list' %}" class="btn btn-outline-secondary me-2">Найти одежду для аренды</a>
+                <a href="{% url 'profile' %}" class="btn btn-outline-secondary">Редактировать профиль</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

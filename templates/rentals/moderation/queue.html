@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Очередь модерации{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Очередь модерации</h1>
+        <a href="{% url 'moderation_dashboard' %}" class="btn btn-outline-secondary">Назад к дашборду</a>
+    </div>
+
+    {% if items %}
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Название</th>
+                                <th>Владелец</th>
+                                <th>Категория</th>
+                                <th>Цена</th>
+                                <th>Локация</th>
+                                <th>Дата создания</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ item.title }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ item.description|truncatewords:8 }}</small>
+                                    </td>
+                                    <td>{{ item.owner.username }}</td>
+                                    <td>{{ item.category.name }}</td>
+                                    <td>{{ item.price_per_day }} ₽/день</td>
+                                    <td>{{ item.location }}</td>
+                                    <td>{{ item.created_at|date:"d.m.Y H:i" }}</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'clothing_detail' item.pk %}" class="btn btn-outline-primary" target="_blank">
+                                                Просмотреть
+                                            </a>
+                                            <a href="{% url 'approve_item' item.pk %}" class="btn btn-success">
+                                                Одобрить
+                                            </a>
+                                            <a href="{% url 'reject_item' item.pk %}" class="btn btn-danger">
+                                                Отклонить
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <div class="text-success mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="bi bi-check-circle" viewBox="0 0 16 16">
+                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                    <path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z"/>
+                </svg>
+            </div>
+            <h4>Все объявления обработаны!</h4>
+            <p class="text-muted">Нет объявлений ожидающих модерации</p>
+            <a href="{% url 'moderation_dashboard' %}" class="btn btn-primary">Вернуться к дашборду</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

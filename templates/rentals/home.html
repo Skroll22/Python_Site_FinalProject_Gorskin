@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная - Аренда одежды{% endblock %}
+
+{% block content %}
+<!-- Герой секция -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold">Аренда одежды стала проще</h1>
+                <p class="lead">Находите уникальные вещи для особых случаев или зарабатывайте на своем гардеробе.</p>
+                <div class="mt-4">
+                    <a href="{% url 'clothing_list' %}" class="btn btn-light btn-lg me-2">Найти одежду</a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'create_clothing_item' %}" class="btn btn-outline-light btn-lg">Разместить объявление</a>
+                    {% else %}
+                        <a href="{% url 'register' %}" class="btn btn-outline-light btn-lg">Начать зарабатывать</a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="bg-white rounded p-4 text-dark">
+                    <h3>Как это работает?</h3>
+                    <div class="row mt-4">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <h1>1</h1>
+                                <p>Найдите подходящую одежду</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <h1>2</h1>
+                                <p>Забронируйте на нужные даты</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <h1>3</h1>
+                                <p>Получите и носите с удовольствием</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Рекомендуемые товары -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Рекомендуемые товары</h2>
+
+        {% if featured_items %}
+            <div class="row">
+                {% for item in featured_items %}
+                    <div class="col-lg-3 col-md-6 mb-4">
+                        <div class="card h-100">
+                            {% if item.images.first %}
+                                <img src="{{ item.images.first.image.url }}" class="card-img-top" alt="{{ item.title }}" style="height: 200px; object-fit: cover;">
+                            {% else %}
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                    <span class="text-muted">Нет изображения</span>
+                                </div>
+                            {% endif %}
+                            <div class="card-body">
+                                <h5 class="card-title">{{ item.title }}</h5>
+                                <p class="card-text text-muted">{{ item.description|truncatewords:10 }}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="h5 text-primary">{{ item.price_per_day }} ₽/день</span>
+                                    <span class="badge bg-secondary">{{ item.get_size_display }}</span>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <a href="{% url 'clothing_detail' item.pk %}" class="btn btn-primary w-100">Подробнее</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-4">
+                <p class="text-muted">Пока нет рекомендуемых товаров. Станьте первым!</p>
+                {% if not user.is_authenticated %}
+                    <a href="{% url 'register' %}" class="btn btn-primary">Зарегистрироваться</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Категории -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">Популярные категории</h2>
+
+        {% if categories %}
+            <div class="row">
+                {% for category in categories %}
+                    <div class="col-md-4 mb-3">
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">{{ category.name }}</h5>
+                                <p class="card-text text-muted">{{ category.description|default:"Разнообразный выбор"|truncatewords:8 }}</p>
+                                <a href="{% url 'clothing_list' %}?category={{ category.slug }}" class="btn btn-outline-primary">
+                                    Смотреть товары
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="text-center mt-4">
+            <a href="{% url 'clothing_list' %}" class="btn btn-primary btn-lg">Смотреть все товары</a>
+        </div>
+    </div>
+</section>
+
+<!-- Преимущества -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 text-center mb-4">
+                <div class="mb-3">
+                    <h1>🎯</h1>
+                </div>
+                <h4>Экономия</h4>
+                <p class="text-muted">Не покупайте дорогую одежду для одного мероприятия - арендуйте!</p>
+            </div>
+            <div class="col-md-4 text-center mb-4">
+                <div class="mb-3">
+                    <h1>💸</h1>
+                </div>
+                <h4>Заработок</h4>
+                <p class="text-muted">Зарабатывайте на одежде, которая редко носится</p>
+            </div>
+            <div class="col-md-4 text-center mb-4">
+                <div class="mb-3">
+                    <h1>🌱</h1>
+                </div>
+                <h4>Экология</h4>
+                <p class="text-muted">Сокращаем перепроизводство и помогаем окружающей среде</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

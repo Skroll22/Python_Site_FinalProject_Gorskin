@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ item.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Изображения -->
+            <div id="carouselExample" class="carousel slide mb-4">
+                <div class="carousel-inner">
+                    {% for image in item.images.all %}
+                        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                            <img src="{{ image.image.url }}" class="d-block w-100" alt="{{ item.title }}" style="height: 500px; object-fit: cover;">
+                        </div>
+                    {% empty %}
+                        <div class="carousel-item active">
+                            <div class="d-block w-100 bg-light d-flex align-items-center justify-content-center" style="height: 500px;">
+                                <span class="text-muted">Нет изображений</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                {% if item.images.count > 1 %}
+                    <button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#carouselExample" data-bs-slide="next">
+                        <span class="carousel-control-next-icon"></span>
+                    </button>
+                {% endif %}
+            </div>
+
+            <!-- Описание -->
+            <div class="card">
+                <div class="card-body">
+                    <h3>{{ item.title }}</h3>
+                    <p class="text-muted">{{ item.description }}</p>
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <h5>Характеристики</h5>
+                            <ul class="list-unstyled">
+                                <li><strong>Бренд:</strong> {{ item.brand|default:"Не указан" }}</li>
+                                <li><strong>Размер:</strong> {{ item.get_size_display }}</li>
+                                <li><strong>Цвет:</strong> {{ item.color }}</li>
+                                <li><strong>Состояние:</strong> {{ item.get_condition_display }}</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Условия аренды</h5>
+                            <ul class="list-unstyled">
+                                <li><strong>Мин. срок:</strong> {{ item.min_rental_days }} дней</li>
+                                <li><strong>Макс. срок:</strong> {{ item.max_rental_days }} дней</li>
+                                <li><strong>Местоположение:</strong> {{ item.location }}</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <!-- Боковая панель -->
+            <div class="card sticky-top" style="top: 20px;">
+                <div class="card-body">
+                    <h4 class="text-primary">{{ item.price_per_day }} ₽/день</h4>
+                    
+                    {% if item.is_available %}
+                        <div class="alert alert-success">
+                            Доступно для аренды
+                        </div>
+                        
+                        {% if user.is_authenticated and user != item.owner %}
+                            <a href="{% url 'create_rental_request' item.pk %}" class="btn btn-primary w-100 btn-lg">
+                                Забронировать
+                            </a>
+                        {% elif not user.is_authenticated %}
+                            <a href="{% url 'login' %}" class="btn btn-primary w-100 btn-lg">
+                                Войдите для бронирования
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <div class="alert alert-warning">
+                            В настоящее время недоступно
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Информация о владельце -->
+                    <div class="mt-4 pt-4 border-top">
+                        <h6>Владелец</h6>
+                        <div class="d-flex align-items-center">
+                            {% if item.owner.profile.avatar %}
+                                <img src="{{ item.owner.profile.avatar.url }}" class="rounded-circle me-3" width="50" height="50" alt="Аватар">
+                            {% else %}
+                                <div class="rounded-circle bg-secondary me-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                    <span class="text-white">{{ item.owner.username|first|upper }}</span>
+                                </div>
+                            {% endif %}
+                            <div>
+                                <strong>{{ item.owner.username }}</strong>
+                                <div class="text-muted small">
+                                    Рейтинг: {{ item.owner.profile.rating|default:"0.0" }}/5
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

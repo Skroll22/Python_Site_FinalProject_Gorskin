@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Статистика модерации{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Статистика модерации</h1>
+        <a href="{% url 'moderation_dashboard' %}" class="btn btn-outline-secondary">Назад к дашборду</a>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Общая статистика</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>Всего объявлений:</strong> {{ total_items }}
+                    </div>
+                    <div class="mb-3">
+                        <strong>Ожидают модерации:</strong> {{ pending_items }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Быстрые действия</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'moderation_queue' %}" class="btn btn-primary">
+                            Перейти к очереди модерации
+                        </a>
+                        <a href="{% url 'admin:rentals_clothingitem_changelist' %}" class="btn btn-outline-secondary">
+                            Админ-панель
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

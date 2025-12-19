@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Полученные запросы на аренду{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Полученные запросы на аренду</h1>
+        <a href="{% url 'my_items' %}" class="btn btn-outline-secondary">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left me-1" viewBox="0 0 16 16">
+                <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/>
+            </svg>
+            К моим объявлениям
+        </a>
+    </div>
+    
+    {% if received_requests %}
+        <div class="row">
+            {% for request in received_requests %}
+                <div class="col-lg-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="card-title">{{ request.clothing_item.title }}</h5>
+                                <span class="badge {% if request.status == 'approved' %}bg-success{% elif request.status == 'pending' %}bg-warning{% elif request.status == 'rejected' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                    {{ request.get_status_display }}
+                                </span>
+                            </div>
+                            
+                            <div class="d-flex align-items-center mb-3">
+                                {% if request.clothing_item.images.first %}
+                                    <img src="{{ request.clothing_item.images.first.image.url }}" class="rounded me-3" width="80" height="80" style="object-fit: cover;" alt="{{ request.clothing_item.title }}">
+                                {% else %}
+                                    <div class="bg-light rounded d-flex align-items-center justify-content-center me-3" style="width: 80px; height: 80px;">
+                                        <span class="text-muted small">Нет фото</span>
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <p class="text-muted mb-1 small">
+                                        <strong>Арендатор:</strong> {{ request.renter.username }}
+                                    </p>
+                                    <p class="text-muted mb-0 small">
+                                        <strong>Email:</strong> {{ request.renter.email }}
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div class="row small text-muted mb-3">
+                                <div class="col-6">
+                                    <strong>Даты аренды:</strong><br>
+                                    {{ request.start_date|date:"d.m.Y" }} - {{ request.end_date|date:"d.m.Y" }}
+                                </div>
+                                <div class="col-6">
+                                    <strong>Стоимость:</strong><br>
+                                    {{ request.total_price }} ₽<br>
+                                    <small>({{ request.total_days }} дней)</small>
+                                </div>
+                            </div>
+                            
+                            {% if request.message %}
+                                <div class="mb-3">
+                                    <strong class="small">Сообщение от арендатора:</strong>
+                                    <p class="small text-muted mb-0">{{ request.message }}</p>
+                                </div>
+                            {% endif %}
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    Получено: {{ request.created_at|date:"d.m.Y H:i" }}
+                                </small>
+                                
+                                {% if request.status == 'pending' %}
+                                    <div class="btn-group">
+                                        <a href="{% url 'update_rental_status' request.pk 'approved' %}" class="btn btn-success btn-sm" onclick="return confirm('Подтвердить аренду?')">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-check-lg me-1" viewBox="0 0 16 16">
+                                                <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z"/>
+                                            </svg>
+                                            Одобрить
+                                        </a>
+                                        <a href="{% url 'update_rental_status' request.pk 'rejected' %}" class="btn btn-danger btn-sm" onclick="return confirm('Отклонить запрос на аренду?')">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-x-lg me-1" viewBox="0 0 16 16">
+                                                <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z"/>
+                                            </svg>
+                                            Отклонить
+                                        </a>
+                                    </div>
+                                {% elif request.status == 'approved' %}
+                                    <span class="text-success small">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-check-circle me-1" viewBox="0 0 16 16">
+                                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                                            <path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z"/>
+                                        </svg>
+                                        Подтверждено
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <div class="text-muted mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="bi bi-inbox" viewBox="0 0 16 16">
+                    <path d="M4.98 4a.5.5 0 0 0-.39.188L1.54 8H6a.5.5 0 0 1 .5.5 1.5 1.5 0 1 0 3 0A.5.5 0 0 1 10 8h4.46l-3.05-3.812A.5.5 0 0 0 11.02 4H4.98zm9.954 5H10.45a2.5 2.5 0 0 1-4.9 0H1.066l.32 2.562a.5.5 0 0 0 .497.438h12.234a.5.5 0 0 0 .496-.438L14.933 9zM3.809 3.563A1.5 1.5 0 0 1 4.981 3h6.038a1.5 1.5 0 0 1 1.172.563l3.7 4.625a.5.5 0 0 1 .105.374l-.39 3.124A1.5 1.5 0 0 1 14.117 13H1.883a1.5 1.5 0 0 1-1.489-1.314l-.39-3.124a.5.5 0 0 1 .106-.374l3.7-4.625z"/>
+                </svg>
+            </div>
+            <h4>Запросов на аренду пока нет</h4>
+            <p class="text-muted mb-4">Когда пользователи будут отправлять запросы на аренду вашей одежды, они появятся здесь.</p>
+            <a href="{% url 'my_items' %}" class="btn btn-primary">
+                К моим объявлениям
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
